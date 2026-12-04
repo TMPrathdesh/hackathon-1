@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-forest: #0B4F3A;
+  --color-forest-dark: #073829;
+  --color-solar: #F5B800;
+  --color-paper: #F7F6F2;
+  --color-ink: #141E1A;
+  --color-rule: #DCDAD2;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: #ffffff;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Subtle architectural drafting grid (zero gradient blur) */
+.bg-drafting-grid {
+  background-image:
+    linear-gradient(to right, rgba(11, 79, 58, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 79, 58, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "version": "2025.26.1",
+  "effective_from": "2025-04-01",
+  "jurisdiction": "Odisha (TPCODL, TPWODL, TPNODL, TPSODL)",
+  "sources": [
+    "OERC Retail Supply Tariff Order FY 2025-26 (unchanged domestic & GP LT slabs)",
+    "Odisha Electricity (Duty) Act, 1961 (4% LT Domestic & LT Non-Industrial/Commercial)",
+    "OERC Net Metering / Grid Interactive Distributed Renewable Energy Regulations"
+  ],
+  "net_metering_rules": {
+    "max_capacity_kw": 500.0,
+    "capped_by_sanctioned_load": true,
+    "technical_feasibility_waiver_up_to_kw": 10.0,
+    "single_phase_typical_max_kw": 5.0,
+    "surplus_carry_forward_within_year": true,
+    "year_end_surplus_lapses": true
+  },
+  "tariffs": {
+    "domestic_lt": {
+      "display_name": "Domestic LT (Residential)",
+      "consumer_category": "domestic",
+      "fixed_charge_per_kw_month_inr": 20.0,
+      "electricity_duty_rate": 0.04,
+      "digital_payment_rebate_rate": 0.04,
+      "ebill_rebate_inr": 10.0,
+      "slabs": [
+        { "min_kwh": 0, "max_kwh": 50, "rate_inr_per_kwh": 2.9 },
+        { "min_kwh": 50, "max_kwh": 200, "rate_inr_per_kwh": 4.7 },
+        { "min_kwh": 200, "max_kwh": 400, "rate_inr_per_kwh": 5.7 },
+        { "min_kwh": 400, "max_kwh": null, "rate_inr_per_kwh": 6.1 }
+      ]
+    },
+    "general_purpose_lt": {
+      "display_name": "General Purpose LT (<110 kVA / Commercial)",
+      "consumer_category": "commercial",
+      "fixed_charge_per_kw_month_inr": 30.0,
+      "electricity_duty_rate": 0.04,
+      "digital_payment_rebate_rate": 0.04,
+      "ebill_rebate_inr": 10.0,
+      "slabs": [
+        { "min_kwh": 0, "max_kwh": 100, "rate_inr_per_kwh": 5.9 },
+        { "min_kwh": 100, "max_kwh": 300, "rate_inr_per_kwh": 7.0 },
+        { "min_kwh": 300, "max_kwh": null, "rate_inr_per_kwh": 7.6 }
+      ]
+    }
+  }
+}

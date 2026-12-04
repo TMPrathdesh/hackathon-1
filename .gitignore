@@ -1,0 +1,61 @@
+# Challenge Data (NEVER commit or push masked utility data to GitHub)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+backend/data/raw/*
+!backend/data/raw/.gitkeep
+backend/data/processed/*
+!backend/data/processed/.gitkeep
+backend/reports/*
+!backend/reports/.gitkeep
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.xlsx
+*.xls
+*.db
+*.sqlite
+*.zip
+*.tar.gz
+
+# Model Artifacts (keep trained binaries out of Git)
+backend/models/*
+!backend/models/.gitkeep
+*.pkl
+*.joblib
+*.onnx
+*.lgb
+*.cbm
+*.pt
+*.h5
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.cache/
+.coverage
+htmlcov/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Environment Secrets & Templates
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

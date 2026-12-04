@@ -1,0 +1,22 @@
+{
+  "version": "2025.1",
+  "scheme_name": "PM Surya Ghar: Muft Bijli Yojana",
+  "sources": [
+    "Ministry of New and Renewable Energy (MNRE) / pmsuryaghar.gov.in CFA Guidelines",
+    "Odisha DISCOM / OREDA Residential Rooftop Implementation Framework (Central CFA only; no separate direct state cash subsidy)"
+  ],
+  "eligible_consumer_categories": ["domestic"],
+  "state_additional_subsidy_inr": 0.0,
+  "cfa_slabs": {
+    "tier1_max_kw": 2.0,
+    "tier1_rate_inr_per_kw": 30000.0,
+    "tier2_max_kw": 3.0,
+    "tier2_rate_inr_per_kw": 18000.0,
+    "max_subsidy_inr": 78000.0
+  },
+  "mnre_consumption_sizing_guide": [
+    { "min_kwh": 0, "max_kwh": 150, "recommended_range_kw": [1.0, 2.0] },
+    { "min_kwh": 150, "max_kwh": 300, "recommended_range_kw": [2.0, 3.0] },
+    { "min_kwh": 300, "max_kwh": null, "recommended_range_kw": [3.0, 5.0] }
+  ]
+}

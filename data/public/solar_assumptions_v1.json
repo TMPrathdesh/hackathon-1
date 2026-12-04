@@ -1,0 +1,81 @@
+{
+  "version": "1.0.0",
+  "note": "Modeling assumptions and public reference baselines (explicitly separated from verified OERC/MNRE statutory rules).",
+  "sources": [
+    "Odisha typical solar GHI & PVWatts/PVGIS reference yield range (~1,350-1,550 kWh/kWp/year)",
+    "Turnkey residential rooftop solar market price ranges under PM Surya Ghar (MNRE/Odisha market benchmarks)"
+  ],
+  "roof_area_sqft_per_kwp": 100.0,
+  "baseline_annual_yield_kwh_per_kwp": 1440.0,
+  "monthly_yield_weights": {
+    "1": 0.082,
+    "2": 0.085,
+    "3": 0.101,
+    "4": 0.103,
+    "5": 0.104,
+    "6": 0.075,
+    "7": 0.064,
+    "8": 0.066,
+    "9": 0.073,
+    "10": 0.084,
+    "11": 0.083,
+    "12": 0.080
+  },
+  "location_yield_multipliers": {
+    "bhubaneswar": 1.00,
+    "cuttack": 0.99,
+    "puri": 1.01,
+    "khordha": 1.00,
+    "berhampur": 1.03,
+    "sambalpur": 1.04,
+    "rourkela": 1.02,
+    "balasore": 0.97,
+    "angul": 1.02,
+    "koraput": 1.05
+  },
+  "default_self_consumption_ratio": {
+    "domestic": 0.42,
+    "commercial": 0.68
+  },
+  "turnkey_cost_per_kwp_inr": {
+    "up_to_2kw": 62000.0,
+    "2_to_3kw": 57000.0,
+    "3_to_5kw": 53000.0,
+    "above_5kw": 49000.0
+  },
+  "scenarios": {
+    "conservative": {
+      "label": "Conservative",
+      "yield_multiplier": 0.88,
+      "self_consumption_multiplier": 0.85,
+      "cost_multiplier": 1.08,
+      "annual_degradation_rate": 0.007,
+      "annual_tariff_escalation_rate": 0.015,
+      "annual_om_per_kwp_inr": 1000.0,
+      "inverter_replacement_year": 12,
+      "inverter_replacement_per_kwp_inr": 8000.0
+    },
+    "expected": {
+      "label": "Expected",
+      "yield_multiplier": 1.00,
+      "self_consumption_multiplier": 1.00,
+      "cost_multiplier": 1.00,
+      "annual_degradation_rate": 0.005,
+      "annual_tariff_escalation_rate": 0.030,
+      "annual_om_per_kwp_inr": 750.0,
+      "inverter_replacement_year": 13,
+      "inverter_replacement_per_kwp_inr": 6500.0
+    },
+    "optimistic": {
+      "label": "Optimistic",
+      "yield_multiplier": 1.10,
+      "self_consumption_multiplier": 1.15,
+      "cost_multiplier": 0.94,
+      "annual_degradation_rate": 0.004,
+      "annual_tariff_escalation_rate": 0.045,
+      "annual_om_per_kwp_inr": 500.0,
+      "inverter_replacement_year": 15,
+      "inverter_replacement_per_kwp_inr": 5500.0
+    }
+  }
+}
