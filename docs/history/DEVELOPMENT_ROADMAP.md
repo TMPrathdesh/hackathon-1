@@ -1,3 +1,5 @@
+> **Historical note (11 Dec 2026):** this document describes the earlier version of SuryaSetu. Several findings below are now fixed. See WHATS_NEW.md in the project root for the current state.
+
 # Development Roadmap — Problem 5: Rooftop Solar Adoption Acceleration Platform
 
 **Competition:** Odisha Energy Innovation Hackathon 2027 (PanIIT Odisha Summit 2027)  

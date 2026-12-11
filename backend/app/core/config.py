@@ -22,6 +22,7 @@ class Settings(BaseSettings):
 
     raw_data_dir: str = str(BACKEND_DIR / "data" / "raw")
     processed_data_dir: str = str(BACKEND_DIR / "data" / "processed")
+    synthetic_data_dir: str = str(BACKEND_DIR / "data" / "synthetic")
     public_data_dir: str = str(ROOT_DIR / "data" / "public")
     models_dir: str = str(BACKEND_DIR / "models")
 

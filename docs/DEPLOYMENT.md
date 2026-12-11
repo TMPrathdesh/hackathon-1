@@ -24,12 +24,16 @@ uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2
 - Point `RAW_DATA_DIR`, `PROCESSED_DATA_DIR`, and `MODELS_DIR` to access-controlled, password-protected local/private storage.
 
 ### Reverse Proxy (Nginx / Caddy)
-Route `/api/*` and `/health` to `http://127.0.0.1:8000` and serve `frontend/dist/` with SPA fallback (`try_files $uri /index.html;`).
+Route `/api/*` and `/health` to `http://127.0.0.1:8000` and serve `frontend/dist/`. Routing uses URL hashes (`#/plan?...`), so no SPA rewrite rules are needed beyond serving `index.html`.
+
+### Static-only deploy (Vercel, Netlify)
+`vercel.json` builds and serves the frontend alone. Without a backend, every page falls back to bundled sample data under a "Showing a saved sample" banner. This is fine for sharing a link, but run the backend for the live demo.
 
 ---
 
 ## 2. Hackathon NDA & Data Compliance Checklist (Terms Clauses 8 & 9)
 - [ ] Verify `git status` shows **zero** files under `backend/data/raw/`, `data/raw/`, `backend/models/`, `backend/reports/`, or `*.env`.
 - [ ] Do not include raw dataset extracts in screenshots, pitch decks, demo videos, or public AI chats.
-- [ ] Declare third-party OSS libraries (`FastAPI`, `LightGBM`, `CatBoost`, `Scikit-learn`, `SHAP`, `React`, `Recharts`, `Tailwind CSS`) and AI coding tool usage in the Stage 2 technical note.
+- [ ] Declare third-party OSS libraries (`FastAPI`, `LightGBM`, `CatBoost`, `Scikit-learn`, `SHAP`, `pandas`, `React`, `Recharts`, `Tailwind CSS`, Anek Odia font under the SIL Open Font License) and the AI coding tools used (Antigravity, Claude by Anthropic) in the Stage 2 technical note.
+- [ ] Label any synthetic-data results as synthetic in the deck, video and technical note.
 - [ ] **Post-Hackathon Cleanup (by 31 January 2027):** Delete all masked portal datasets, derived extracts, and trained model weight files (`*.joblib`) per Clause 8.9, while retaining source code and public policy configs (`data/public/`).

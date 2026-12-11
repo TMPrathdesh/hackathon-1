@@ -1,0 +1,101 @@
+{
+  "version": "2.0.0",
+  "note": "Modelling assumptions and public reference baselines, kept separate from the statutory OERC/MNRE/OASBY rules. Every value here is an assumption that the trained model or a PVGIS pull can replace.",
+  "sources": [
+    "Odisha rooftop PV reference yield range ~1,350-1,550 kWh/kWp/year (PVGIS / PVWatts literature range; run backend/scripts/fetch_pvgis_yields.py to replace with site-specific PVGIS monthly yields)",
+    "Installed cost benchmarks from PTI-reported Odisha figures (2025-2026): ~Rs 65,000-75,000 for 1 kW, ~Rs 1,40,000 for 2 kW, ~Rs 2,00,000 for 3 kW",
+    "OERC kept domestic retail tariffs unchanged for five consecutive years up to FY 2026-27, so the conservative scenario assumes zero tariff escalation",
+    "Monthly household demand seasonality: assumed cooling-driven profile for coastal and western Odisha (replace with the EDA-derived profile once Dataset S5 is available)"
+  ],
+  "roof_area_sqft_per_kwp": 100.0,
+  "baseline_annual_yield_kwh_per_kwp": 1440.0,
+  "monthly_yield_weights": {
+    "1": 0.082, "2": 0.085, "3": 0.101, "4": 0.103, "5": 0.104, "6": 0.075,
+    "7": 0.064, "8": 0.066, "9": 0.073, "10": 0.084, "11": 0.083, "12": 0.080
+  },
+  "location_yield_multipliers": {
+    "bhubaneswar": 1.00,
+    "cuttack": 0.99,
+    "puri": 1.01,
+    "khordha": 1.00,
+    "berhampur": 1.03,
+    "sambalpur": 1.04,
+    "rourkela": 1.02,
+    "balasore": 0.97,
+    "angul": 1.02,
+    "koraput": 1.05
+  },
+  "location_meta": {
+    "bhubaneswar": { "label": "Bhubaneswar", "discom": "TPCODL", "lat": 20.296, "lon": 85.825 },
+    "cuttack": { "label": "Cuttack", "discom": "TPCODL", "lat": 20.462, "lon": 85.883 },
+    "puri": { "label": "Puri", "discom": "TPCODL", "lat": 19.813, "lon": 85.831 },
+    "khordha": { "label": "Khordha", "discom": "TPCODL", "lat": 20.182, "lon": 85.616 },
+    "angul": { "label": "Angul", "discom": "TPCODL", "lat": 20.840, "lon": 85.101 },
+    "berhampur": { "label": "Berhampur", "discom": "TPSODL", "lat": 19.315, "lon": 84.792 },
+    "koraput": { "label": "Koraput", "discom": "TPSODL", "lat": 18.813, "lon": 82.712 },
+    "sambalpur": { "label": "Sambalpur", "discom": "TPWODL", "lat": 21.466, "lon": 83.982 },
+    "rourkela": { "label": "Rourkela", "discom": "TPWODL", "lat": 22.260, "lon": 84.854 },
+    "balasore": { "label": "Balasore", "discom": "TPNODL", "lat": 21.494, "lon": 86.934 }
+  },
+  "monthly_consumption_profile": {
+    "domestic": {
+      "1": 0.80, "2": 0.85, "3": 1.00, "4": 1.18, "5": 1.28, "6": 1.22,
+      "7": 1.08, "8": 1.05, "9": 1.05, "10": 0.98, "11": 0.76, "12": 0.75
+    },
+    "commercial": {
+      "1": 0.90, "2": 0.92, "3": 1.00, "4": 1.09, "5": 1.14, "6": 1.11,
+      "7": 1.04, "8": 1.03, "9": 1.03, "10": 0.99, "11": 0.88, "12": 0.87
+    }
+  },
+  "default_self_consumption_ratio": {
+    "domestic": 0.42,
+    "commercial": 0.68
+  },
+  "turnkey_cost_per_kwp_inr": {
+    "up_to_2kw": 70000.0,
+    "2_to_3kw": 66700.0,
+    "3_to_5kw": 62000.0,
+    "above_5kw": 58000.0
+  },
+  "finance": {
+    "discount_rate": 0.08,
+    "om_cost_escalation_rate": 0.03,
+    "grid_emission_factor_kg_per_kwh": 0.71,
+    "grid_emission_factor_source": "Assumed ~0.71 kg CO2/kWh, in line with the CEA CO2 Baseline Database for the Indian grid (verify against the latest CEA release before quoting)"
+  },
+  "scenarios": {
+    "conservative": {
+      "label": "Conservative",
+      "yield_multiplier": 0.88,
+      "self_consumption_multiplier": 0.85,
+      "cost_multiplier": 1.08,
+      "annual_degradation_rate": 0.007,
+      "annual_tariff_escalation_rate": 0.0,
+      "annual_om_per_kwp_inr": 1000.0,
+      "inverter_replacement_year": 12,
+      "inverter_replacement_per_kwp_inr": 8000.0
+    },
+    "expected": {
+      "label": "Expected",
+      "yield_multiplier": 1.00,
+      "self_consumption_multiplier": 1.00,
+      "cost_multiplier": 1.00,
+      "annual_degradation_rate": 0.005,
+      "annual_tariff_escalation_rate": 0.02,
+      "annual_om_per_kwp_inr": 750.0,
+      "inverter_replacement_year": 13,
+      "inverter_replacement_per_kwp_inr": 6500.0
+    },
+    "optimistic": {
+      "label": "Optimistic",
+      "yield_multiplier": 1.10,
+      "self_consumption_multiplier": 1.15,
+      "cost_multiplier": 0.94,
+      "annual_degradation_rate": 0.004,
+      "annual_tariff_escalation_rate": 0.04,
+      "annual_om_per_kwp_inr": 500.0,
+      "inverter_replacement_year": 15,
+      "inverter_replacement_per_kwp_inr": 5500.0
+    }
+  }
+}

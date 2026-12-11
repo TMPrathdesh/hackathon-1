@@ -1,55 +1,39 @@
-# System Architecture — SuryaSetu
-
-## 1. High-Level Design
-
-SuryaSetu separates **statistical energy forecasting** (Python ML engine), **statutory regulatory & financial math** (deterministic FastAPI services), and **interactive visualization** (React + TypeScript + Recharts) across clean service boundaries.
+# Architecture
 
 ```text
-+-----------------------------------------------------------------------+
-|  React 18 + TypeScript + Vite 6 + Tailwind CSS v4 + Recharts 2        |
-|  10 Pages: Landing, Dashboard, 4-Step Calculator, Generation,         |
-|            Financials, Subsidy, Locations, Reports, DISCOM, Methods   |
-|  * Zero tariff/subsidy math in browser; calls FastAPI via /api proxy  |
-+-----------------------------------+-----------------------------------+
-                                    | HTTP/JSON (Vite Proxy -> :8000)
-                                    v
-+-----------------------------------------------------------------------+
-|  FastAPI Backend (Python 3.12)                                        |
-|  - Security Headers Middleware + Strict CORS + Pydantic Validation    |
-|  - /health                                                            |
-|  - /api/v1/solar/rules                                                |
-|  - /api/v1/solar/bill-preview                                         |
-|  - /api/v1/solar/calculate                                            |
-|  - /api/v1/solar/discom-overview                                      |
-+-------------------+-------------------------------+-------------------+
-                    |                               |
-                    v                               v
-+-----------------------------------+   +-------------------------------+
-|  Deterministic Domain Core        |   |  Dual-Mode ML Engine (backend/ml)
-|  - tariff_engine.py (OERC slabs)  |   |  - Pipeline A: Audit Mode     |
-|  - subsidy_engine.py (PM Surya    |   |    (hidden-test keys + import/|
-|    Ghar CFA, strict eligibility)  |   |     export -> solar_gen)      |
-|  - financial_engine.py (10/25 yr) |   |  - Pipeline B: Prospective    |
-|  - config_loader.py               |   |    Simulation (no import/exp) |
-+-------------------+---------------+   +---------------+---------------+
-                    |                                   |
-                    v                                   v
-      data/public/*.json (Tracked)          backend/data/raw/* (Gitignored)
-      - odisha_tariffs_v2025_26.json        backend/models/*   (Gitignored)
-      - pm_surya_ghar_v2025.json            backend/reports/*  (Gitignored)
-      - solar_assumptions_v1.json
+Browser: React 18 + TypeScript + Vite 6 + Tailwind CSS v4 + Recharts
+  Pages: Calculator (live estimate) | Your plan | Subsidy and how to apply | For DISCOMs | How we calculate
+  Hash routes (#/plan?city=...&amount=...) make every plan shareable and printable.
+  No tariff or subsidy maths in the browser. If the API is unreachable, bundled samples
+  (src/data/*.json, real API responses) are shown under a "saved sample" banner.
+        |  /api and /health via the Vite proxy (dev) or a reverse proxy (production)
+        v
+FastAPI (Python 3.12)
+  CORS allow-list, Pydantic validation, security headers, sanitised 500s
+  /api/v1/solar: rules | locations | model-card | discom-overview | bill-preview | calculate
+        |                                          |
+        v                                          v
+Deterministic core (app/services)          ML engine (backend/ml)
+  config_loader: versioned rule files        features: physics prior, category alignment, W to kW
+  tariff_engine: slabs, Apr-Mar net metering train: Pipeline A (audit) + B (simulation),
+  subsidy_engine: central + Odisha + ULA       WAPE selection, baseline competes, ensemble,
+  financial_engine: payback, IRR, NPV, LCOE    official splits, model card
+  solar_calculator: seasons, sizing           predict: cached, batched across candidate sizes
+    optimiser, scenarios, notices            submit / score_submission: Stage 2 file
+  discom_analytics: real > synthetic > demo
+        |                                          |
+        v                                          v
+data/public/*.json (tracked, public)       backend/data/raw/      Dataset S5 (git-ignored)
+  odisha_tariffs_v2026_27.json             backend/data/synthetic/ labelled stand-in (git-ignored)
+  pm_surya_ghar_v2026.json                 backend/models/        *.joblib + model_card.json (git-ignored)
+  solar_assumptions_v2.json                backend/reports/       EDA, training, submissions (git-ignored)
+  pvgis_monthly_yield.json (optional)
 ```
 
----
+## Decisions
 
-## 2. Core Architectural Decisions
-
-1. **Dual-Mode ML Separation (No Post-Solar Leakage):**
-   - **Pipeline A (`audit_pipeline.joblib`):** Uses hidden-test available features (`installed_capacity`, `sanctioned_load`, `import_units`, `export_units`, `location`, `bill_month`, `tariff`, `phase`) to generate `<TeamID>_S5_predictions.csv` (`pred_solar_gen_kwh`).
-   - **Pipeline B (`simulation_pipeline.joblib`):** Strictly forbids `import_units` and `export_units` from features (`build_simulation_features`), predicting `specific_yield` (P10/P50/P90) and `self_consumption_ratio` from pre-solar household inputs.
-   - **Graceful Baseline Fallback:** When `simulation_pipeline.joblib` is absent (e.g., before portal data onboarding), `solar_calculator.py` falls back to `data/public/solar_assumptions_v1.json` and flags `generation_source = "public_irradiance_baseline_assumption"`.
-2. **Deterministic Regulatory Core (Zero LLM Billing Math):**
-   - OERC telescopic tariffs, fixed charges, 4% electricity duty, net-metering carry-forward, and PM Surya Ghar CFA subsidies are encoded in versioned JSON files (`data/public/`) and executed deterministically.
-3. **Security & Privacy Controls:**
-   - Masked portal data is read strictly read-only (`eda/loader.py`), never logged verbatim, never returned row-by-row in API responses, and excluded from Git via `.gitignore`.
-   - FastAPI enforces explicit `CORS_ORIGINS`, Pydantic input bounds (`gt=0`, `Literal["1-Phase", "3-Phase"]`), and security response headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`) plus sanitized `500` responses without stack trace leakage.
+1. **Rules are code plus data, not AI.** Bills, net metering and subsidies are deterministic functions of versioned JSON, each with listed sources. ML only estimates generation and self-use.
+2. **Two pipelines, no leakage.** Pipeline B never sees import/export columns, and an assertion enforces it. Pipeline A is used only where those readings exist (existing consumers, the Stage 2 file).
+3. **The data source is always visible.** Where analytics come from is resolved in this order: real data, then synthetic, then demo. Models carry their training data source, so synthetic results can never be presented as real.
+4. **Graceful degradation.** No model: public baseline. No PVGIS file: documented yields. No backend: labelled samples.
+5. **Privacy.** The calculator asks for no personal identifiers and stores nothing. Dataset S5 is read-only and never logged row by row or returned by the API.

@@ -30,7 +30,11 @@ class SolarCalculatorRequest(BaseModel):
         default="1-Phase",
         description="Supply phase (1-Phase or 3-Phase)",
     )
-    proposed_capacity_kw: float = Field(..., gt=0, description="Proposed rooftop solar capacity in kWp")
+    proposed_capacity_kw: float | None = Field(
+        default=None,
+        gt=0,
+        description="Proposed rooftop solar capacity in kWp. Leave empty to evaluate the recommended size.",
+    )
     available_roof_area_sqft: float | None = Field(
         default=None,
         gt=0,

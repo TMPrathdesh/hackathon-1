@@ -1,4 +1,4 @@
-# Challenge Data (NEVER commit or push masked utility data to GitHub)
+# Challenge Data (NEVER commit or push restricted utility datasets or derived data)
 data/raw/*
 !data/raw/.gitkeep
 data/processed/*
@@ -7,6 +7,8 @@ backend/data/raw/*
 !backend/data/raw/.gitkeep
 backend/data/processed/*
 !backend/data/processed/.gitkeep
+backend/data/synthetic/*
+!backend/data/synthetic/.gitkeep
 backend/reports/*
 !backend/reports/.gitkeep
 *.csv
@@ -17,37 +19,54 @@ backend/reports/*
 *.xls
 *.db
 *.sqlite
+*.sqlite3
 *.zip
 *.tar.gz
 
-# Model Artifacts (keep trained binaries out of Git)
+# Model Artifacts, Weights & Training Outputs (keep trained binaries out of Git)
 backend/models/*
 !backend/models/.gitkeep
 *.pkl
+*.pickle
 *.joblib
 *.onnx
 *.lgb
 *.cbm
 *.pt
+*.pth
+*.bin
+*.safetensors
 *.h5
+*.keras
+*.xgb
+*.model
+catboost_info/
 
-# Python / uv
+# Python / uv / Tests / Coverage
 .venv/
+venv/
 __pycache__/
+*.pyc
 *.py[cod]
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
 .cache/
 .coverage
+.coverage.*
+coverage.xml
 htmlcov/
 
-# Node / Frontend
+# Node / Frontend Build & Caches
 node_modules/
+frontend/node_modules/
+dist/
 frontend/dist/
+.vite/
 frontend/.vite/
+*.tsbuildinfo
 
-# Environment Secrets & Templates
+# Environment Secrets & Explicitly Allowed Templates
 .env
 .env.*
 !.env.example

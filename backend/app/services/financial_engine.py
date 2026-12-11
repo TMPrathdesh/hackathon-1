@@ -38,6 +38,8 @@ def build_financial_projections(
     net_investment_inr: float,
     scenario: ScenarioParams,
     horizon_years: int = 25,
+    discount_rate: float = 0.08,
+    om_escalation_rate: float = 0.03,
 ) -> dict:
     """Project 10-year and 25-year solar cashflows, payback, ROI, IRR, and LCOE."""
     cashflows: list[dict] = []
@@ -53,7 +55,7 @@ def build_financial_projections(
 
         gen_kwh = year1_generation_kwh * degrad_factor
         gross_savings = year1_annual_savings_inr * degrad_factor * esc_factor
-        om_cost = proposed_capacity_kw * scenario.annual_om_per_kwp_inr * ((1.0 + 0.03) ** (year - 1))
+        om_cost = proposed_capacity_kw * scenario.annual_om_per_kwp_inr * ((1.0 + om_escalation_rate) ** (year - 1))
         inv_cost = (
             proposed_capacity_kw * scenario.inverter_replacement_per_kwp_inr
             if year == scenario.inverter_replacement_year
@@ -111,7 +113,13 @@ def build_financial_projections(
         annual_cashflows=[r["net_cashflow_inr"] for r in cashflows],
     )
 
+    npv_inr = -float(net_investment_inr) + sum(
+        r["net_cashflow_inr"] / ((1.0 + discount_rate) ** r["year"]) for r in cashflows
+    )
+
     return {
+        "npv_inr": round(npv_inr, 2),
+        "discount_rate": discount_rate,
         "payback_period_years": payback_years,
         "irr_pct": irr_pct,
         "lcoe_inr_per_kwh": lcoe_inr_per_kwh,

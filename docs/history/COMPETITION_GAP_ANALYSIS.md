@@ -1,3 +1,5 @@
+> **Historical note (11 Dec 2026):** this document describes the earlier version of SuryaSetu. Several findings below are now fixed. See WHATS_NEW.md in the project root for the current state.
+
 # Competition-Driven Technical Audit & Gap Analysis — SuryaSetu
 
 **Target Problem:** Problem 5 — Rooftop Solar Adoption Acceleration Platform  

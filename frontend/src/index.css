@@ -1,47 +1,145 @@
 @import "tailwindcss";
+@import "@fontsource-variable/anek-odia/standard.css";
 
 @theme {
-  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
-  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-forest: #0B4F3A;
-  --color-forest-dark: #073829;
-  --color-solar: #F5B800;
-  --color-paper: #F7F6F2;
-  --color-ink: #141E1A;
-  --color-rule: #DCDAD2;
+  --font-sans: "Anek Odia Variable", "Noto Sans Oriya", system-ui, sans-serif;
+
+  --color-ink: #18264a;
+  --color-ink-2: #4a5878;
+  --color-ink-3: #7b86a1;
+  --color-paper: #f6f7f9;
+  --color-rule: #dce1ea;
+  --color-rule-strong: #b9c2d3;
+
+  --color-sun: #f0a202;
+  --color-sun-deep: #8a5a00;
+  --color-sun-soft: #fff3d6;
+
+  --color-sea: #0e7c74;
+  --color-sea-deep: #0a5c56;
+  --color-sea-soft: #e3f3f1;
+
+  --color-madder: #b3263e;
+  --color-madder-soft: #fbe9ec;
+
+  --radius-panel: 22px;
+  --radius-field: 12px;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     color: var(--color-ink);
-    background-color: #ffffff;
+    background: var(--color-paper);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  h1, h2, h3, h4 {
-    font-family: var(--font-display);
-    letter-spacing: -0.025em;
+  body {
+    min-height: 100vh;
   }
 
-  .tabular-nums {
-    font-variant-numeric: tabular-nums;
+  h1,
+  h2,
+  h3 {
+    font-stretch: 116%;
+    font-weight: 640;
+    letter-spacing: -0.012em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-sun);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--color-sun-soft);
+    color: var(--color-ink);
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
   }
 }
 
-/* Subtle architectural drafting grid (zero gradient blur) */
-.bg-drafting-grid {
-  background-image:
-    linear-gradient(to right, rgba(11, 79, 58, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(11, 79, 58, 0.045) 1px, transparent 1px);
-  background-size: 32px 32px;
+@layer components {
+  .figure {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: 680;
+    font-stretch: 104%;
+    letter-spacing: -0.01em;
+  }
+
+  .wide {
+    font-stretch: 122%;
+  }
+
+  .narrow {
+    font-stretch: 86%;
+  }
+
+  .measure {
+    max-width: 66ch;
+  }
+}
+
+/* Single orchestrated motion: sun-wheel spokes grow when a plan loads */
+@keyframes spoke-grow {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.spoke {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: spoke-grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spoke {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media print {
   .no-print {
     display: none !important;
   }
+  html,
   body {
-    background: #ffffff !important;
+    background: #fff !important;
+    font-size: 12px;
+  }
+  tr,
+  figure,
+  dl {
+    break-inside: avoid;
+  }
+  .spoke {
+    animation: none;
   }
 }

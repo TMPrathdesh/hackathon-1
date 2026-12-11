@@ -132,7 +132,12 @@ def simulate_annual_net_metering_bills(
     apply_digital_rebate: bool = False,
     apply_ebill_rebate: bool = False,
 ) -> dict:
-    """Simulate 12 monthly bills before and after rooftop solar under OERC net-metering rules."""
+    """Simulate one settlement period of monthly bills before and after rooftop solar.
+
+    Months must be passed in settlement order (OERC: April to March). Surplus carries forward
+    month to month within the period; whatever is left at the end lapses as free energy unless
+    a year-end compensation rate is configured.
+    """
     credit_balance = 0.0
     monthly_rows: list[dict] = []
 
@@ -178,10 +183,17 @@ def simulate_annual_net_metering_bills(
             }
         )
 
-    lapsed_credit_kwh = credit_balance if net_metering_rules.year_end_surplus_lapses else 0.0
+    year_end_surplus_kwh = credit_balance
+    compensation_rate = float(net_metering_rules.year_end_surplus_compensation_inr_per_kwh)
+    surplus_compensation_inr = year_end_surplus_kwh * compensation_rate
+    lapsed_credit_kwh = (
+        year_end_surplus_kwh
+        if net_metering_rules.year_end_surplus_lapses and compensation_rate <= 0.0
+        else 0.0
+    )
     annual_before = sum(r["bill_before_solar_inr"] for r in monthly_rows)
     annual_after = sum(r["bill_after_solar_inr"] for r in monthly_rows)
-    annual_savings = annual_before - annual_after
+    annual_savings = annual_before - annual_after + surplus_compensation_inr
 
     return {
         "monthly_bills": monthly_rows,
@@ -192,4 +204,6 @@ def simulate_annual_net_metering_bills(
         "annual_bill_after_solar_inr": round(annual_after, 2),
         "annual_savings_inr": round(annual_savings, 2),
         "year_end_lapsed_credit_kwh": round(lapsed_credit_kwh, 2),
+        "year_end_surplus_kwh": round(year_end_surplus_kwh, 2),
+        "year_end_surplus_compensation_inr": round(surplus_compensation_inr, 2),
     }

@@ -1,19 +1,24 @@
 {
-  "version": "2025.26.1",
-  "effective_from": "2025-04-01",
+  "version": "2026.27.1",
+  "effective_from": "2026-04-01",
   "jurisdiction": "Odisha (TPCODL, TPWODL, TPNODL, TPSODL)",
   "sources": [
-    "OERC Retail Supply Tariff Order FY 2025-26 (unchanged domestic & GP LT slabs)",
-    "Odisha Electricity (Duty) Act, 1961 (4% LT Domestic & LT Non-Industrial/Commercial)",
-    "OERC Net Metering / Grid Interactive Distributed Renewable Energy Regulations"
+    "OERC common Retail Supply Tariff Order dated 24.03.2026 for FY 2026-27 (LT domestic and general-purpose slabs retained unchanged from FY 2025-26)",
+    "Odisha Electricity (Duty) Act, 1961 (4% on LT domestic and LT general purpose energy charges)",
+    "OERC Order on Net Metering / Bi-directional Metering (19.08.2016, as amended up to 27.11.2025): settlement period ends 31 March of each financial year; carry-forward allowed only within the financial year; excess generation above 90% of consumption at year end is treated as free energy",
+    "Draft OERC (Grid Interactive Distributed Renewable Energy Sources) Regulations, 2026 (public notice 03.08.2026): proposes paying year-end surplus at a Commission-determined feed-in tariff; NOT notified in the source we checked, so compensation defaults to 0"
   ],
   "net_metering_rules": {
     "max_capacity_kw": 500.0,
+    "min_capacity_kw": 1.0,
     "capped_by_sanctioned_load": true,
     "technical_feasibility_waiver_up_to_kw": 10.0,
     "single_phase_typical_max_kw": 5.0,
+    "settlement_period_start_month": 4,
     "surplus_carry_forward_within_year": true,
-    "year_end_surplus_lapses": true
+    "year_end_surplus_lapses": true,
+    "year_end_surplus_compensation_inr_per_kwh": 0.0,
+    "annual_generation_cap_pct_of_consumption": 0.9
   },
   "tariffs": {
     "domestic_lt": {

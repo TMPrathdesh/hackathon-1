@@ -43,6 +43,45 @@ class PreprocessedBundle:
         return np.asarray(self.estimator.predict(x_mat), dtype=float)
 
 
+@dataclass
+class EnsembleBundle:
+    """Equal-weight average of the best candidate models (kept only if it beats the single best on validation)."""
+
+    model_name: str
+    members: list[PreprocessedBundle]
+
+    @property
+    def primary(self) -> PreprocessedBundle:
+        return self.members[0]
+
+    @property
+    def feature_names(self) -> list[str]:
+        return self.primary.feature_names
+
+    @property
+    def numeric_cols(self) -> list[str]:
+        return self.primary.numeric_cols
+
+    @property
+    def categorical_cols(self) -> list[str]:
+        return self.primary.categorical_cols
+
+    @property
+    def estimator(self) -> Any:
+        return self.primary.estimator
+
+    @property
+    def uses_catboost_native_cats(self) -> bool:
+        return self.primary.uses_catboost_native_cats
+
+    def transform_X(self, X: pd.DataFrame) -> pd.DataFrame:
+        return self.primary.transform_X(X)
+
+    def predict(self, X: pd.DataFrame) -> np.ndarray:
+        preds = np.vstack([m.predict(X) for m in self.members])
+        return preds.mean(axis=0)
+
+
 class LocationMonthBaseline(BaseEstimator, RegressorMixin):
     """Transparent median-by-(location, month) fallback to global median baseline."""
 
@@ -67,6 +106,35 @@ class LocationMonthBaseline(BaseEstimator, RegressorMixin):
         for row in X[cols].itertuples(index=False, name=None):
             preds.append(self.group_medians_.get(row, self.global_median_))
         return np.asarray(preds, dtype=float)
+
+
+@dataclass
+class BaselineBundle:
+    """Wraps the location x month median baseline so it can compete in model selection."""
+
+    model_name: str
+    estimator: LocationMonthBaseline
+    feature_names: list[str]
+    numeric_cols: list[str]
+    categorical_cols: list[str]
+    uses_catboost_native_cats: bool = False
+
+    def transform_X(self, X: pd.DataFrame) -> pd.DataFrame:
+        return X[list(self.estimator.group_cols)]
+
+    def predict(self, X: pd.DataFrame) -> np.ndarray:
+        return self.estimator.predict(X)
+
+
+def fit_baseline_bundle(X_train: pd.DataFrame, y_train: np.ndarray) -> BaselineBundle:
+    est = LocationMonthBaseline().fit(X_train, y_train)
+    return BaselineBundle(
+        model_name="baseline",
+        estimator=est,
+        feature_names=list(est.group_cols),
+        numeric_cols=["month_num"],
+        categorical_cols=["location"],
+    )
 
 
 def _make_preprocessor(numeric_cols: list[str], categorical_cols: list[str]) -> ColumnTransformer:
@@ -141,7 +209,21 @@ def fit_candidate_model(
         index=X_train.index,
     )
 
-    if model_name == "lightgbm":
+    if model_name == "lightgbm_regularized":
+        est = LGBMRegressor(
+            n_estimators=350,
+            learning_rate=0.03,
+            num_leaves=15,
+            min_child_samples=60,
+            reg_lambda=5.0,
+            colsample_bytree=0.7,
+            subsample=0.8,
+            subsample_freq=1,
+            random_state=random_state,
+            n_jobs=n_jobs,
+            verbose=-1,
+        )
+    elif model_name == "lightgbm":
         est = LGBMRegressor(
             n_estimators=400,
             learning_rate=0.05,

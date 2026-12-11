@@ -40,20 +40,15 @@ def test_oerc_commercial_general_purpose_bill_exact() -> None:
 def test_pm_surya_ghar_subsidy_slabs_and_strict_eligibility() -> None:
     sub_cfg = load_subsidy_config()
 
-    s1 = calculate_pm_surya_ghar_subsidy("domestic", 1.0, sub_cfg)
-    assert s1.eligible is True and s1.total_subsidy_inr == 30000.0
-
-    s2 = calculate_pm_surya_ghar_subsidy("domestic", 2.0, sub_cfg)
-    assert s2.eligible is True and s2.total_subsidy_inr == 60000.0
-
-    s25 = calculate_pm_surya_ghar_subsidy("domestic", 2.5, sub_cfg)
-    assert s25.eligible is True and s25.total_subsidy_inr == 69000.0
-
-    s3 = calculate_pm_surya_ghar_subsidy("domestic", 3.0, sub_cfg)
-    assert s3.eligible is True and s3.total_subsidy_inr == 78000.0
-
-    s5 = calculate_pm_surya_ghar_subsidy("domestic", 5.0, sub_cfg)
-    assert s5.eligible is True and s5.total_subsidy_inr == 78000.0
+    # (capacity, central CFA, Odisha state top-up)
+    expected = [(1.0, 30000.0, 25000.0), (2.0, 60000.0, 50000.0), (2.5, 69000.0, 55000.0),
+                (3.0, 78000.0, 60000.0), (5.0, 78000.0, 60000.0)]
+    for cap, central, state in expected:
+        s = calculate_pm_surya_ghar_subsidy("domestic", cap, sub_cfg)
+        assert s.eligible is True
+        assert s.central_cfa_inr == central
+        assert s.state_subsidy_inr == state
+        assert s.total_subsidy_inr == central + state
 
     comm = calculate_pm_surya_ghar_subsidy("commercial", 3.0, sub_cfg)
     assert comm.eligible is False
@@ -117,7 +112,9 @@ def test_solar_calculate_endpoint_scenarios_and_warnings() -> None:
     assert data["inputs_resolved"]["consumption_input_mode"] == "inverted_from_oerc_bill"
     assert abs(data["inputs_resolved"]["monthly_consumption_kwh"] - 300.0) < 0.1
     assert data["subsidy"]["eligible"] is True
-    assert data["subsidy"]["total_subsidy_inr"] == 78000.0
+    assert data["subsidy"]["central_cfa_inr"] == 78000.0
+    assert data["subsidy"]["state_subsidy_inr"] == 60000.0
+    assert data["subsidy"]["total_subsidy_inr"] == 138000.0
     assert data["verified_rules"]["technical_feasibility_study_waived"] is True
 
     con = data["scenarios"]["conservative"]
@@ -185,7 +182,7 @@ def test_discom_overview_endpoint_returns_labeled_demo_when_raw_empty() -> None:
     resp = client.get("/api/v1/solar/discom-overview")
     assert resp.status_code == 200
     data = resp.json()
-    assert data["mode"] == "demo"
+    assert data["mode"] == "demo"  # conftest isolates raw and synthetic dirs
     assert data["demo_notice"] is not None
     assert len(data["by_division"]) > 0
     assert len(data["monthly_grid_exchange"]) == 12

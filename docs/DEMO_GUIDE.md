@@ -1,22 +1,18 @@
-# Demo Guide — SuryaSetu
+# Demo guide (3 minutes)
 
-## 1. Running Without the Restricted Hackathon Dataset (Demo Mode)
+**Before you start:** run `uv run python -m scripts.bootstrap_demo` once, then start both servers. Open http://127.0.0.1:5173 in a wide browser window. The site works without internet because the fonts are self-hosted.
 
-SuryaSetu works immediately **without** any masked DISCOM data in `backend/data/raw/`:
-- **Backend Calculator (`/api/v1/solar/calculate`):** Runs full deterministic OERC FY 2025–26 tariffs, PM Surya Ghar CFA subsidies, and 25-year financial scenarios using public Odisha irradiance & market assumptions (`solar_assumptions_v1.json`) and transparently tags `generation_source: "public_irradiance_baseline_assumption"`.
-- **DISCOM Analytics (`/api/v1/solar/discom-overview`):** Returns clearly labeled `mode: "demo"` synthetic division/monthly aggregates (`[Demo Mode Sample]` badge in UI).
-- **Frontend Demo Mode (`Demo Data` button):** If the backend is stopped or the user clicks **Demo Data** in the navbar, a prominent yellow `[DEMO MODE]` banner appears so illustrative sample numbers are never mistaken for live portal results.
+| Time | Do | Say |
+|---|---|---|
+| 0:00–0:25 | Home page. Change the bill from 1500 to 2200 and watch the right panel update. | "Three answers from the electricity bill. The answer updates as you type: size, new bill, what you pay after both subsidies, payback." |
+| 0:25–0:50 | Click **See your full plan**. Point at the recommendation sentence. | "We test every size and pick the one with the best 25-year value that stays under OERC's 90% generation cap. It tells you which rule decided it." |
+| 0:50–1:20 | Hover over May, then March, on the solar-year wheel. | "This is the April-to-March settlement year. The inner ring is credit banked with the DISCOM. On 31 March it resets, which is why oversizing wastes money." |
+| 1:20–1:45 | Scroll to **Compare sizes** and click a bigger size. | "Bigger costs more but saves almost nothing extra: here are the units that would lapse." |
+| 1:45–2:05 | **Where the money comes from**. | "₹78,000 central plus ₹60,000 from Odisha. Most calculators miss the state top-up." |
+| 2:05–2:25 | **Ready to apply?**, then the Subsidy page. | "Seven steps to the national portal, the documents to keep ready, and the 31 March 2027 deadline." |
+| 2:25–2:50 | **For DISCOMs** page. | "For the utility: where solar is, how much flows back each month, and the midday peak offset. Shown here on synthetic data, clearly labelled. It switches to Dataset S5 automatically." |
+| 2:50–3:00 | **How we calculate**, model table. | "Every number traces to a rule or a stated assumption. Models are chosen by WAPE on consumers they never saw, and a simple average wins when it should." |
 
----
+**If something breaks live:** stop the backend. Every page falls back to a stored sample with a yellow banner, so the demo continues.
 
-## 2. 3-Minute Live Jury Demo Script
-
-1. **Landing Page (`0:00–0:30`):** Highlight SuryaSetu's architectural separation of verified OERC/PM Surya Ghar policy rules from ML forecasting and assumptions.
-2. **4-Step Calculator (`0:30–1:30`):**
-   - Step 1: Select `Bhubaneswar` + `Domestic LT (Residential)`.
-   - Step 2: Switch to **Monthly Bill (₹)** and enter `₹1,537` (`3 kW`, `1-Phase`) — show FastAPI deterministic ₹-to-kWh inversion (`~300 kWh`).
-   - Step 3: Set capacity to `3 kWp`, roof area `350 sq ft` → submit to FastAPI.
-   - Step 4: Toggle **Conservative / Expected / Optimistic** scenarios; highlight `₹78,000` PM Surya Ghar subsidy, net investment, payback period, and 25-year cumulative cashflow curve.
-3. **Regulatory Guardrail Demo (`1:30–2:00`):** Switch category to `Commercial` (`General Purpose LT`) and `6 kWp` on `1-Phase / 4 kW` load — show subsidy dropping strictly to `₹0` (never invented) and real-time OERC load/phase/roof warnings triggering.
-4. **Consumer Report & DISCOM Analytics (`2:00–2:40`):** Open **Reports** (`Print / Save PDF` + `Export JSON`), **Locations** across Odisha cities, and **DISCOM** division peak-offset & export overview.
-5. **Methodology & Data Hygiene (`2:40–3:00`):** Show dual-mode ML design (Audit vs. Prospective Simulation), conservation identity check, and `.gitignore` exclusion of raw data & weights.
+**Do not** show Dataset S5 rows, screenshots of it, or extracts in the video or the deck.

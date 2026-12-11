@@ -13,7 +13,13 @@ def _compute_tree_shap_matrix(
     bundle: PreprocessedBundle,
     x_mat: pd.DataFrame,
 ) -> tuple[np.ndarray | None, str]:
-    """Compute TreeSHAP matrix via shap.TreeExplainer or LightGBM native pred_contrib."""
+    """Compute TreeSHAP matrix via shap.TreeExplainer or LightGBM native pred_contrib.
+
+    For an ensemble, the lead member (the best single model) is explained.
+    """
+    bundle = getattr(bundle, "primary", bundle)
+    if getattr(bundle, "model_name", "") == "baseline":
+        return None, "not_applicable_lookup_baseline"
     try:
         explainer = shap.TreeExplainer(bundle.estimator)
         shap_vals = np.asarray(explainer.shap_values(x_mat), dtype=float)
